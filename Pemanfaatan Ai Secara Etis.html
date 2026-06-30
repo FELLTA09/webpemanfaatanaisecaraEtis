@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Beretika | Literasi Dasar UMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --blue:#2563EB; --purple:#7C3AED; --blue-light:#60A5FA;
+  --bg:#F3F5FB; --surface:#FFFFFF; --text:#1E2333; --muted:#6B7280;
+  --border: rgba(37,99,235,0.12);
+  --grad: linear-gradient(135deg,var(--blue),var(--purple));
+  --glass: rgba(255,255,255,0.65);
+  --glass-border: rgba(255,255,255,0.4);
+  --shadow: 0 10px 30px rgba(37,99,235,0.08);
+}
+[data-theme="dark"]{
+  --bg:#0B1020; --surface:#131A30; --text:#E8ECFB; --muted:#9CA6C7;
+  --border: rgba(124,58,237,0.25);
+  --glass: rgba(19,26,48,0.6);
+  --glass-border: rgba(124,58,237,0.25);
+  --shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+*{box-sizing:border-box; scroll-behavior:smooth;}
+body{margin:0; font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); transition:background .3s,color .3s;}
+h1,h2,h3,.display{font-family:'Sora',sans-serif;}
+a{text-decoration:none; color:inherit;}
+::-webkit-scrollbar{width:8px;} ::-webkit-scrollbar-thumb{background:var(--blue-light); border-radius:10px;}
+
+.glass{background:var(--glass); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid var(--glass-border); box-shadow:var(--shadow);}
+.card{background:var(--surface); border-radius:20px; border:1px solid var(--border); box-shadow:var(--shadow); transition:transform .25s, box-shadow .25s;}
+.card:hover{transform:translateY(-4px); box-shadow:0 18px 40px rgba(37,99,235,0.15);}
+.btn{display:inline-flex; align-items:center; gap:8px; padding:12px 26px; border-radius:50px; border:none; cursor:pointer; font-weight:600; font-size:.95rem; transition:.25s;}
+.btn-primary{background:var(--grad); color:#fff; box-shadow:0 8px 20px rgba(124,58,237,0.35);}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 12px 28px rgba(124,58,237,0.45);}
+.btn-outline{background:transparent; border:1.5px solid var(--blue); color:var(--blue);}
+[data-theme="dark"] .btn-outline{color:var(--blue-light); border-color:var(--blue-light);}
+.btn-outline:hover{background:var(--blue); color:#fff;}
+.section-title{font-size:clamp(1.6rem,3vw,2.3rem); font-weight:800; margin-bottom:6px;}
+.section-eyebrow{display:inline-flex; align-items:center; gap:8px; color:var(--purple); font-weight:700; font-size:.78rem; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:10px;}
+.muted{color:var(--muted);}
+.container{max-width:1180px; margin:0 auto; padding:0 24px;}
+.section{padding:90px 0;}
+.grad-text{background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+
+/* layout shell */
+.app{display:flex; min-height:100vh;}
+.sidebar{width:250px; flex-shrink:0; position:fixed; top:0; left:0; height:100vh; padding:26px 18px; display:flex; flex-direction:column; gap:6px; z-index:100; border-right:1px solid var(--border); background:var(--surface);}
+.brand{display:flex; align-items:center; gap:10px; padding:0 10px 22px; font-weight:800; font-size:1.05rem;}
+.brand i{background:var(--grad); width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; color:#fff;}
+.nav-link{display:flex; align-items:center; gap:12px; padding:11px 14px; border-radius:12px; color:var(--muted); font-weight:600; font-size:.92rem; cursor:pointer;}
+.nav-link:hover{background:rgba(37,99,235,0.08); color:var(--blue);}
+.nav-link.active{background:var(--grad); color:#fff;}
+.sidebar-foot{margin-top:auto; display:flex; flex-direction:column; gap:10px;}
+.main{margin-left:250px; flex:1; min-width:0;}
+.topbar{position:sticky; top:0; z-index:90; display:flex; align-items:center; gap:14px; padding:14px 28px; backdrop-filter:blur(12px); background:var(--glass); border-bottom:1px solid var(--border);}
+.search-box{flex:1; max-width:380px; display:flex; align-items:center; gap:10px; background:var(--bg); border:1px solid var(--border); border-radius:50px; padding:9px 16px;}
+.search-box input{border:none; background:transparent; outline:none; color:var(--text); width:100%; font-size:.9rem;}
+.icon-btn{width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid var(--border); background:var(--surface); cursor:pointer; color:var(--text);}
+.progress-pill{display:flex; align-items:center; gap:8px; font-size:.8rem; font-weight:700; color:var(--blue);}
+[data-theme="dark"] .progress-pill{color:var(--blue-light);}
+.scroll-progress{position:fixed; top:0; left:250px; right:0; height:3px; background:var(--grad); z-index:200; width:0%;}
+
+.bottomnav{display:none; position:fixed; bottom:0; left:0; right:0; z-index:150; background:var(--glass); backdrop-filter:blur(16px); border-top:1px solid var(--border); justify-content:space-around; padding:8px 4px;}
+.bottomnav a{display:flex; flex-direction:column; align-items:center; gap:3px; font-size:.62rem; font-weight:700; color:var(--muted); padding:6px;}
+.bottomnav a.active{color:var(--blue);}
+
+@media(max-width:980px){
+  .sidebar{display:none;}
+  .main{margin-left:0;}
+  .bottomnav{display:flex;}
+  .scroll-progress{left:0;}
+  body{padding-bottom:64px;}
+}
+
+/* hero */
+.hero{position:relative; overflow:hidden; padding:70px 0 40px; border-radius:0 0 40px 40px; background:radial-gradient(circle at 20% 20%, rgba(37,99,235,0.12), transparent 50%), radial-gradient(circle at 80% 0%, rgba(124,58,237,0.14), transparent 50%);}
+.hero-grid{display:grid; grid-template-columns:1.1fr .9fr; gap:50px; align-items:center;}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;}}
+.badge-soft{display:inline-flex; align-items:center; gap:8px; background:rgba(37,99,235,0.1); color:var(--blue); padding:7px 16px; border-radius:50px; font-size:.78rem; font-weight:700;}
+[data-theme="dark"] .badge-soft{color:var(--blue-light); background:rgba(96,165,250,0.12);}
+.hero h1{font-size:clamp(2rem,4.2vw,3.1rem); font-weight:800; line-height:1.15; margin:16px 0;}
+.hero-illus{position:relative; aspect-ratio:1/1; border-radius:28px; background:var(--grad); display:flex; align-items:center; justify-content:center; box-shadow:0 25px 60px rgba(124,58,237,0.35); overflow:hidden;}
+.hero-illus i{font-size:7rem; color:rgba(255,255,255,0.95);}
+.hero-illus::after{content:''; position:absolute; inset:0; background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.25), transparent 60%);}
+.float-card{position:absolute; padding:10px 14px; border-radius:14px; font-size:.78rem; font-weight:700; display:flex; align-items:center; gap:8px;}
+.progress-track{height:10px; border-radius:50px; background:var(--border); overflow:hidden;}
+.progress-fill{height:100%; background:var(--grad); border-radius:50px; transition:width .5s;}
+
+.stat-row{display:flex; gap:14px; margin-top:26px; flex-wrap:wrap;}
+.stat-chip{flex:1; min-width:120px; padding:16px; border-radius:16px;}
+.stat-chip .num{font-size:1.4rem; font-weight:800;}
+
+/* cards grid */
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+.grid2{display:grid; grid-template-columns:repeat(2,1fr); gap:22px;}
+@media(max-width:880px){.grid3{grid-template-columns:1fr 1fr;} .grid2{grid-template-columns:1fr;}}
+@media(max-width:560px){.grid3{grid-template-columns:1fr;}}
+.icon-tile{width:54px; height:54px; border-radius:16px; background:var(--grad); display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.3rem; margin-bottom:14px;}
+
+/* accordion */
+.acc-item{border-radius:18px; overflow:hidden; margin-bottom:14px;}
+.acc-head{display:flex; align-items:center; justify-content:between; gap:14px; padding:20px 22px; cursor:pointer; font-weight:700; display:flex; justify-content:space-between;}
+.acc-head .tag{width:38px; height:38px; border-radius:50%; background:var(--grad); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.8rem; flex-shrink:0;}
+.acc-body{max-height:0; overflow:hidden; transition:max-height .4s ease; padding:0 22px;}
+.acc-body-inner{padding:6px 0 24px; color:var(--muted); line-height:1.75;}
+.acc-item.open .acc-body{max-height:2000px;}
+.acc-item.open .chev{transform:rotate(180deg);}
+.chev{transition:.3s; margin-left:auto;}
+
+ul.kpoints{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px;}
+ul.kpoints li{display:flex; gap:10px; align-items:flex-start;}
+ul.kpoints i{color:var(--blue); margin-top:4px;}
+
+/* tabs */
+.tabbar{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px;}
+.tab-btn{padding:9px 18px; border-radius:50px; border:1px solid var(--border); background:var(--surface); cursor:pointer; font-weight:700; font-size:.85rem; color:var(--muted);}
+.tab-btn.active{background:var(--grad); color:#fff; border-color:transparent;}
+.tab-pane{display:none;} .tab-pane.active{display:block;}
+
+/* case studies */
+.case-card{padding:26px;}
+.case-q{margin-top:14px; padding:14px 16px; border-radius:14px; background:rgba(37,99,235,0.06); font-weight:600;}
+.case-ans{margin-top:12px; padding:14px 16px; border-radius:14px; background:rgba(16,185,129,0.08); display:none; font-size:.9rem; line-height:1.6;}
+.opt-btn{display:block; width:100%; text-align:left; padding:10px 14px; border-radius:12px; border:1px solid var(--border); margin-top:8px; background:var(--surface); cursor:pointer; font-size:.85rem;}
+.opt-btn.correct{background:rgba(16,185,129,0.15); border-color:#10B981;}
+.opt-btn.wrong{background:rgba(239,68,68,0.15); border-color:#EF4444;}
+
+/* flashcards */
+.flash-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px;}
+@media(max-width:880px){.flash-grid{grid-template-columns:repeat(2,1fr);}}
+.flash{perspective:1000px; height:160px; cursor:pointer;}
+.flash-inner{position:relative; width:100%; height:100%; transition:transform .6s; transform-style:preserve-3d;}
+.flash.flipped .flash-inner{transform:rotateY(180deg);}
+.flash-face{position:absolute; inset:0; border-radius:18px; display:flex; align-items:center; justify-content:center; text-align:center; padding:14px; backface-visibility:hidden; font-weight:700;}
+.flash-front{background:var(--grad); color:#fff;}
+.flash-back{background:var(--surface); border:1px solid var(--border); transform:rotateY(180deg); font-weight:500; font-size:.82rem; color:var(--muted);}
+
+/* drag drop */
+.dd-wrap{display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px;}
+@media(max-width:880px){.dd-wrap{grid-template-columns:1fr;}}
+.dd-pool, .dd-zone{min-height:220px; border-radius:18px; padding:16px; border:2px dashed var(--border);}
+.dd-zone.over{border-color:var(--blue); background:rgba(37,99,235,0.06);}
+.dd-item{padding:10px 14px; border-radius:12px; background:var(--surface); border:1px solid var(--border); margin-bottom:10px; cursor:grab; font-weight:600; font-size:.85rem; box-shadow:var(--shadow);}
+
+/* checklist */
+.chk-row{display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:14px; background:var(--surface); border:1px solid var(--border); margin-bottom:10px;}
+.chk-row input{width:20px; height:20px; accent-color:var(--blue);}
+
+textarea.reflect{width:100%; min-height:120px; border-radius:16px; border:1px solid var(--border); padding:16px; background:var(--surface); color:var(--text); font-family:inherit; resize:vertical;}
+
+/* quiz */
+.quiz-progress{height:8px; border-radius:50px; background:var(--border); overflow:hidden; margin-bottom:22px;}
+.qopt{display:flex; align-items:center; gap:12px; padding:14px 18px; border-radius:14px; border:1.5px solid var(--border); margin-bottom:12px; cursor:pointer; font-weight:600;}
+.qopt:hover{border-color:var(--blue);}
+.qopt.selected{border-color:var(--blue); background:rgba(37,99,235,0.08);}
+.qopt.correct{border-color:#10B981; background:rgba(16,185,129,0.12);}
+.qopt.wrong{border-color:#EF4444; background:rgba(239,68,68,0.12);}
+.letter{width:30px; height:30px; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:800; flex-shrink:0;}
+
+.back-top{position:fixed; bottom:90px; right:24px; width:48px; height:48px; border-radius:50%; background:var(--grad); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow); cursor:pointer; opacity:0; pointer-events:none; transition:.3s; z-index:150;}
+.back-top.show{opacity:1; pointer-events:auto;}
+@media(max-width:980px){.back-top{bottom:80px;}}
+
+footer{padding:50px 0; text-align:center; color:var(--muted); border-top:1px solid var(--border); margin-top:40px;}
+.ref-list{display:flex; flex-direction:column; gap:12px; max-width:680px; margin:0 auto;}
+.ref-item{display:flex; gap:14px; padding:16px 18px; border-radius:14px;}
+
+.video-wrap{position:relative; border-radius:22px; overflow:hidden; box-shadow:var(--shadow); aspect-ratio:16/9;}
+.video-wrap iframe{width:100%; height:100%; border:0;}
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand"><i class="fa-solid fa-brain"></i> AI Beretika</div>
+    <a class="nav-link active" data-target="home"><i class="fa-solid fa-house"></i> Beranda</a>
+    <a class="nav-link" data-target="tujuan"><i class="fa-solid fa-bullseye"></i> Tujuan</a>
+    <a class="nav-link" data-target="materi"><i class="fa-solid fa-book-open"></i> Materi</a>
+    <a class="nav-link" data-target="kasus"><i class="fa-solid fa-folder-open"></i> Studi Kasus</a>
+    <a class="nav-link" data-target="aktivitas"><i class="fa-solid fa-gamepad"></i> Aktivitas</a>
+    <a class="nav-link" data-target="video"><i class="fa-solid fa-circle-play"></i> Video</a>
+    <a class="nav-link" data-target="kuis"><i class="fa-solid fa-puzzle-piece"></i> Kuis</a>
+    <a class="nav-link" data-target="evaluasi"><i class="fa-solid fa-clipboard-check"></i> Evaluasi</a>
+    <a class="nav-link" data-target="referensi"><i class="fa-solid fa-link"></i> Referensi</a>
+    <div class="sidebar-foot">
+      <div class="progress-pill"><i class="fa-solid fa-chart-line"></i> <span id="sideProgressText">0% selesai</span></div>
+      <div class="progress-track"><div class="progress-fill" id="sideProgressFill" style="width:0%"></div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="search-box"><i class="fa-solid fa-magnifying-glass muted"></i><input id="searchInput" placeholder="Cari materi... (mis. deepfake, bias)"></div>
+      <div style="flex:1"></div>
+      <button class="icon-btn" id="themeToggle" title="Mode gelap"><i class="fa-solid fa-moon"></i></button>
+    </div>
+
+    <!-- HOME -->
+    <section id="home" class="section hero">
+      <div class="container hero-grid">
+        <div data-aos="fade-right">
+          <span class="badge-soft"><i class="fa-solid fa-graduation-cap"></i> Literasi Dasar — Universitas Muhammadiyah Surakarta</span>
+          <h1>Pemanfaatan <span class="grad-text">Artificial Intelligence</span> (AI) Secara Etis</h1>
+          <p class="muted" style="font-size:1.05rem; line-height:1.7;">Belajar memahami penggunaan AI yang bertanggung jawab, aman, legal, dan bermanfaat bagi masyarakat. Modul mandiri ini mengajak Anda memahami konsep, manfaat, risiko, dan prinsip etika AI melalui materi, studi kasus, dan aktivitas interaktif.</p>
+          <div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:8px;">
+            <button class="btn btn-primary" onclick="goTo('tujuan')"><i class="fa-solid fa-rocket"></i> Mulai Belajar</button>
+            <button class="btn btn-outline" onclick="goTo('materi')"><i class="fa-solid fa-book"></i> Lihat Materi</button>
+          </div>
+          <div style="margin-top:30px;">
+            <div style="display:flex; justify-content:space-between; font-size:.82rem; font-weight:700; margin-bottom:8px;"><span>Progress belajar Anda</span><span id="homeProgressText" class="grad-text">0%</span></div>
+            <div class="progress-track"><div class="progress-fill" id="homeProgressFill" style="width:0%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-chip card"><div class="num grad-text">5</div><div class="muted" style="font-size:.78rem">Bab Materi</div></div>
+            <div class="stat-chip card"><div class="num grad-text">4</div><div class="muted" style="font-size:.78rem">Studi Kasus</div></div>
+            <div class="stat-chip card"><div class="num grad-text">10</div><div class="muted" style="font-size:.78rem">Soal Kuis</div></div>
+            <div class="stat-chip card"><div class="num grad-text">5</div><div class="muted" style="font-size:.78rem">Soal HOTS</div></div>
+          </div>
+        </div>
+        <div data-aos="fade-left" data-aos-delay="100" style="position:relative;">
+          <div class="hero-illus"><i class="fa-solid fa-robot"></i></div>
+          <div class="float-card glass" style="top:8%; left:-8%;"><i class="fa-solid fa-shield-halved" style="color:var(--blue)"></i> Etis & Aman</div>
+          <div class="float-card glass" style="bottom:10%; right:-6%;"><i class="fa-solid fa-scale-balanced" style="color:var(--purple)"></i> Fairness</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TUJUAN -->
+    <section id="tujuan" class="section container">
+      <div data-aos="fade-up" style="text-align:center; max-width:680px; margin:0 auto 40px;">
+        <span class="section-eyebrow"><i class="fa-solid fa-bullseye"></i> Capaian Pembelajaran</span>
+        <h2 class="section-title">Tujuan Pembelajaran</h2>
+        <p class="muted">Setelah mempelajari materi ini, mahasiswa diharapkan mampu:</p>
+      </div>
+      <div class="grid3" id="tujuanGrid"></div>
+    </section>
+
+    <!-- MATERI -->
+    <section id="materi" class="section container">
+      <div data-aos="fade-up" style="text-align:center; max-width:680px; margin:0 auto 40px;">
+        <span class="section-eyebrow"><i class="fa-solid fa-book-open"></i> Materi Pembelajaran</span>
+        <h2 class="section-title">5 Bab Materi Inti</h2>
+        <p class="muted">Klik setiap bab untuk membuka penjelasan lengkap.</p>
+      </div>
+      <div id="accWrap"></div>
+    </section>
+
+    <!-- STUDI KASUS -->
+    <section id="kasus" class="section container">
+      <div data-aos="fade-up" style="text-align:center; max-width:680px; margin:0 auto 40px;">
+        <span class="section-eyebrow"><i class="fa-solid fa-folder-open"></i> Studi Kasus</span>
+        <h2 class="section-title">Belajar dari Kasus Nyata</h2>
+        <p class="muted">Jawab pertanyaan, lalu lihat pembahasannya.</p>
+      </div>
+      <div class="grid2" id="caseGrid"></div>
+    </section>
+
+    <!-- AKTIVITAS -->
+    <section id="aktivitas" class="section container">
+      <div data-aos="fade-up" style="text-align:center; max-width:680px; margin:0 auto 40px;">
+        <span class="section-eyebrow"><i class="fa-solid fa-gamepad"></i> Aktivitas Interaktif</span>
+        <h2 class="section-title">Praktikkan Pemahaman Anda</h2>
+      </div>
+      <div class="tabbar" data-aos="fade-up">
+        <button class="tab-btn active" data-tab="flash">🗂️ Flashcard</button>
+        <button class="tab-btn" data-tab="dd">🧩 Drag & Drop</button>
+        <button class="tab-btn" data-tab="reflect">✍️ Refleksi</button>
+        <button class="tab-btn" data-tab="scenario">🎯 Skenario</button>
+        <button class="tab-btn" data-tab="checklist">✅ Checklist Etis</button>
+      </div>
+
+      <div class="tab-pane active" id="tab-flash" data-aos="fade-up">
+        <p class="muted">Klik kartu untuk membalik dan melihat definisinya.</p>
+        <div class="flash-grid" id="flashGrid"></div>
+      </div>
+
+      <div class="tab-pane" id="tab-dd" data-aos="fade-up">
+        <p class="muted">Seret setiap contoh ke kategori "Etis" atau "Tidak Etis".</p>
+        <div class="dd-wrap">
+          <div><h3 style="font-size:.95rem">Contoh</h3><div class="dd-pool" id="ddPool"></div></div>
+          <div><h3 style="font-size:.95rem; color:#10B981">✅ Etis</h3><div class="dd-zone" id="ddEtis" data-cat="etis"></div></div>
+          <div><h3 style="font-size:.95rem; color:#EF4444">❌ Tidak Etis</h3><div class="dd-zone" id="ddTidak" data-cat="tidak"></div></div>
+        </div>
+        <div style="text-align:center; margin-top:18px;"><button class="btn btn-outline" onclick="checkDD()"><i class="fa-solid fa-check"></i> Periksa Jawaban</button></div>
+      </div>
+
+      <div class="tab-pane" id="tab-reflect" data-aos="fade-up">
+        <div class="card" style="padding:26px; max-width:680px; margin:0 auto;">
+          <h3 style="margin-top:0">Bagaimana Anda akan menggunakan AI secara bertanggung jawab selama kuliah?</h3>
+          <textarea class="reflect" id="reflectArea" placeholder="Tulis refleksi Anda di sini..."></textarea>
+          <div style="text-align:right; margin-top:12px;"><button class="btn btn-primary" onclick="saveReflection()"><i class="fa-solid fa-floppy-disk"></i> Simpan Refleksi</button></div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-scenario" data-aos="fade-up">
+        <div class="card" style="padding:26px; max-width:680px; margin:0 auto;" id="scenarioCard"></div>
+      </div>
+
+      <div class="tab-pane" id="tab-checklist" data-aos="fade-up">
+        <div style="max-width:680px; margin:0 auto;" id="checklistWrap"></div>
+      </div>
+    </section>
+
+    <!-- VIDEO -->
+    <section id="video" class="section container">
+      <div data-aos="fade-up" style="text-align:center; max-width:680px; margin:0 auto 40px;">
+        <span class="section-eyebrow"><i class="fa-solid fa-circle-play"></i> Video Pembelajaran</span>
+        <h2 class="section-title">Etika dalam Kecerdasan Buatan</h2>
+      </div>
+      <div class="video-wrap card" data-aos="zoom-in">
+        <iframe src="https://www.youtube.com/embed/UwsrzCVZAb8" title="AI Ethics" allowfullscreen></iframe>
+      </div>
+      <p class="muted" style="max-width:680px; margin:20px auto 0; text-align:center;">Video ini membahas mengapa etika menjadi aspek penting dalam pengembangan dan penggunaan kecerdasan buatan, termasuk isu transparansi, keadilan, dan tanggung jawab manusia atas keputusan yang dibantu AI.</p>
+    </section>
+
+    <!-- KUIS -->
+    <section id="kuis" class="section container">
+      <div data-aos="fade-up" style="text-align:center; max-width:680px; margin:0 auto 40px;">
+        <span class="section-eyebrow"><i class="fa-solid fa-puzzle-piece"></i> Kuis</span>
+        <h2 class="section-title">Uji Pemahaman — 10 Soal</h2>
+      </div>
+      <div class="card" style="padding:30px; max-width:740px; margin:0 auto;" id="quizCard"></div>
+    </section>
+
+    <!-- EVALUASI -->
+    <section id="evaluasi" class="section container">
+      <div data-aos="fade-up" style="text-align:center; max-width:680px; margin:0 auto 40px;">
+        <span class="section-eyebrow"><i class="fa-solid fa-clipboard-check"></i> Evaluasi Akhir</span>
+        <h2 class="section-title">5 Soal HOTS Berbasis Studi Kasus</h2>
+      </div>
+      <div class="card" style="padding:30px; max-width:740px; margin:0 auto;" id="evalCard"></div>
+    </section>
+
+    <!-- REFERENSI -->
+    <section id="referensi" class="section container">
+      <div data-aos="fade-up" style="text-align:center; max-width:680px; margin:0 auto 40px;">
+        <span class="section-eyebrow"><i class="fa-solid fa-link"></i> Referensi</span>
+        <h2 class="section-title">Sumber Bacaan</h2>
+      </div>
+      <div class="ref-list" id="refList" data-aos="fade-up"></div>
+    </section>
+
+    <footer>
+      <div class="container">
+        <p>© 2026 Modul Literasi Dasar — Universitas Muhammadiyah Surakarta. Dibuat untuk pembelajaran mandiri "Pemanfaatan AI Secara Etis".</p>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div class="bottomnav">
+  <a data-target="home" class="active"><i class="fa-solid fa-house"></i>Beranda</a>
+  <a data-target="materi"><i class="fa-solid fa-book-open"></i>Materi</a>
+  <a data-target="aktivitas"><i class="fa-solid fa-gamepad"></i>Aktivitas</a>
+  <a data-target="kuis"><i class="fa-solid fa-puzzle-piece"></i>Kuis</a>
+  <a data-target="evaluasi"><i class="fa-solid fa-clipboard-check"></i>Evaluasi</a>
+</div>
+
+<div class="back-top" id="backTop"><i class="fa-solid fa-arrow-up"></i></div>
+
+<script>
+AOS.init({duration:700, once:true});
+
+/* ---------- THEME ---------- */
+const themeToggle = document.getElementById('themeToggle');
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  themeToggle.innerHTML = t==='dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+  localStorage.setItem('ai_theme', t);
+}
+applyTheme(localStorage.getItem('ai_theme') || 'light');
+themeToggle.onclick = ()=> applyTheme(document.documentElement.getAttribute('data-theme')==='dark' ? 'light':'dark');
+
+/* ---------- NAV ---------- */
+const navLinks = document.querySelectorAll('.nav-link, .bottomnav a');
+function goTo(id){
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+navLinks.forEach(l=> l.addEventListener('click', ()=> goTo(l.dataset.target)));
+const sections = ['home','tujuan','materi','kasus','aktivitas','video','kuis','evaluasi','referensi'];
+window.addEventListener('scroll', ()=>{
+  let current = sections[0];
+  sections.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el.getBoundingClientRect().top < 140) current = id;
+  });
+  document.querySelectorAll('.nav-link, .bottomnav a').forEach(l=>{
+    l.classList.toggle('active', l.dataset.target===current);
+  });
+  const sp = document.getElementById('scrollProgress');
+  const h = document.documentElement;
+  const pct = (h.scrollTop)/(h.scrollHeight - h.clientHeight) * 100;
+  sp.style.width = pct + '%';
+  document.getElementById('backTop').classList.toggle('show', window.scrollY > 600);
+});
+document.getElementById('backTop').onclick = ()=> window.scrollTo({top:0, behavior:'smooth'});
+
+/* ---------- PROGRESS TRACKING ---------- */
+const PROGRESS_KEYS = ['visited_materi','visited_kasus','flash_done','dd_done','reflect_done','scenario_done','checklist_done','quiz_done','eval_done'];
+function getProgress(){
+  let done = 0;
+  PROGRESS_KEYS.forEach(k=>{ if(localStorage.getItem('ai_'+k)==='1') done++; });
+  return Math.round(done / PROGRESS_KEYS.length * 100);
+}
+function markDone(key){
+  localStorage.setItem('ai_'+key,'1');
+  renderProgress();
+}
+function renderProgress(){
+  const pct = getProgress();
+  document.getElementById('homeProgressFill').style.width = pct+'%';
+  document.getElementById('homeProgressText').textContent = pct+'%';
+  document.getElementById('sideProgressFill').style.width = pct+'%';
+  document.getElementById('sideProgressText').textContent = pct+'% selesai';
+}
+renderProgress();
+new IntersectionObserver((entries)=>{ entries.forEach(e=>{ if(e.isIntersecting){ markDone('visited_materi'); } }); }, {threshold:0.3}).observe(document.getElementById('materi'));
+new IntersectionObserver((entries)=>{ entries.forEach(e=>{ if(e.isIntersecting){ markDone('visited_kasus'); } }); }, {threshold:0.3}).observe(document.getElementById('kasus'));
+
+/* ---------- TUJUAN ---------- */
+const tujuanData = [
+  {icon:'fa-microchip', text:'Menjelaskan konsep dasar Artificial Intelligence.'},
+  {icon:'fa-hand-holding-heart', text:'Memahami manfaat AI dalam kehidupan dan akademik.'},
+  {icon:'fa-triangle-exclamation', text:'Mengidentifikasi risiko penggunaan AI.'},
+  {icon:'fa-scale-balanced', text:'Memahami prinsip-prinsip AI yang etis.'},
+  {icon:'fa-user-check', text:'Menggunakan AI secara bertanggung jawab dalam kehidupan akademik.'},
+  {icon:'fa-magnifying-glass-chart', text:'Mengevaluasi penggunaan AI berdasarkan aspek etika.'},
+];
+document.getElementById('tujuanGrid').innerHTML = tujuanData.map((t,i)=>`
+  <div class="card" style="padding:26px;" data-aos="fade-up" data-aos-delay="${i*60}">
+    <div class="icon-tile"><i class="fa-solid ${t.icon}"></i></div>
+    <p style="font-weight:600; margin:0;">${t.text}</p>
+  </div>`).join('');
+
+/* ---------- MATERI ACCORDION ---------- */
+const materiData = [
+  {tag:'01', title:'Apa itu Artificial Intelligence', body:`
+    <ul class="kpoints">
+      <li><i class="fa-solid fa-circle-check"></i><div><b>Definisi AI:</b> AI adalah cabang ilmu komputer yang membuat mesin mampu meniru kemampuan berpikir manusia, seperti belajar, menalar, dan mengambil keputusan.</div></li>
+      <li><i class="fa-solid fa-circle-check"></i><div><b>Sejarah singkat:</b> Istilah AI pertama kali dicetuskan pada Konferensi Dartmouth 1956, berkembang melalui era expert system, machine learning, hingga deep learning dan model bahasa besar saat ini.</div></li>
+      <li><i class="fa-solid fa-circle-check"></i><div><b>Cara kerja AI:</b> Sistem AI dilatih menggunakan data dalam jumlah besar, mengenali pola, lalu menggunakan pola tersebut untuk memprediksi atau menghasilkan output baru.</div></li>
+    </ul>
+    <div class="card" style="margin-top:18px; padding:18px; display:flex; gap:14px; align-items:center;">
+      <i class="fa-solid fa-diagram-project" style="font-size:1.8rem; color:var(--blue)"></i>
+      <div class="muted" style="font-size:.85rem"><b>Infografik alur kerja AI:</b> Data → Pelatihan Model → Pola Dikenali → Prediksi/Output → Evaluasi & Perbaikan.</div>
+    </div>`},
+  {tag:'02', title:'Manfaat AI', body:`
+    <div class="grid3">
+      ${[['fa-graduation-cap','Pendidikan','Tutor virtual, personalisasi belajar, deteksi plagiarisme.'],
+        ['fa-heart-pulse','Kesehatan','Diagnosa dini, analisis citra medis, riset obat.'],
+        ['fa-industry','Industri','Otomasi produksi, prediksi perawatan mesin.'],
+        ['fa-briefcase','Bisnis','Analisis pasar, layanan pelanggan otomatis.'],
+        ['fa-house-laptop','Sehari-hari','Asisten virtual, rekomendasi konten, navigasi.']]
+        .map(([i,t,d])=>`<div class="card" style="padding:18px;"><div class="icon-tile" style="width:42px;height:42px;font-size:1rem;"><i class="fa-solid ${i}"></i></div><b>${t}</b><p class="muted" style="font-size:.82rem; margin:6px 0 0;">${d}</p></div>`).join('')}
+    </div>`},
+  {tag:'03', title:'Risiko Penggunaan AI', body:`
+    <ul class="kpoints">
+      <li><i class="fa-solid fa-circle-exclamation" style="color:#EF4444"></i><div><b>Deepfake:</b> Video/audio palsu yang sangat realistis, berpotensi memfitnah atau menipu. Contoh: video tokoh publik yang dipalsukan mengucapkan pernyataan yang tidak pernah ia katakan.</div></li>
+      <li><i class="fa-solid fa-circle-exclamation" style="color:#EF4444"></i><div><b>Hoaks:</b> AI generatif dapat memproduksi berita palsu secara massal dan meyakinkan.</div></li>
+      <li><i class="fa-solid fa-circle-exclamation" style="color:#EF4444"></i><div><b>Pelanggaran privasi:</b> Data pribadi digunakan tanpa izin untuk melatih model.</div></li>
+      <li><i class="fa-solid fa-circle-exclamation" style="color:#EF4444"></i><div><b>Bias algoritma:</b> Model AI bisa mewarisi bias dari data latih, misalnya bias gender dalam rekrutmen otomatis.</div></li>
+      <li><i class="fa-solid fa-circle-exclamation" style="color:#EF4444"></i><div><b>Plagiarisme:</b> Menyalin hasil AI sebagai karya sendiri tanpa atribusi.</div></li>
+      <li><i class="fa-solid fa-circle-exclamation" style="color:#EF4444"></i><div><b>Ketergantungan AI:</b> Mengandalkan AI secara berlebihan dapat menurunkan kemampuan berpikir kritis.</div></li>
+    </ul>`},
+  {tag:'04', title:'Prinsip AI yang Etis', body:`
+    <div class="grid3">
+      ${[['fa-eye','Transparency','Sistem AI harus dapat dijelaskan cara kerjanya.'],
+        ['fa-scale-balanced','Fairness','Tidak diskriminatif terhadap kelompok tertentu.'],
+        ['fa-user-shield','Accountability','Ada pihak yang bertanggung jawab atas keputusan AI.'],
+        ['fa-lock','Privacy','Data pengguna dilindungi dan digunakan secara sah.'],
+        ['fa-hand','Human Control','Manusia tetap memegang kendali akhir atas keputusan penting.'],
+        ['fa-leaf','Sustainability','AI dikembangkan dengan memperhatikan dampak lingkungan & sosial jangka panjang.']]
+        .map(([i,t,d])=>`<div class="card" style="padding:18px; text-align:center;"><div class="icon-tile" style="margin:0 auto 10px;"><i class="fa-solid ${i}"></i></div><b>${t}</b><p class="muted" style="font-size:.8rem; margin:6px 0 0;">${d}</p></div>`).join('')}
+    </div>`},
+  {tag:'05', title:'Tips Menggunakan AI Secara Etis', body:`
+    <ul class="kpoints">
+      <li><i class="fa-solid fa-magnifying-glass"></i><div>Selalu cek fakta dari hasil yang diberikan AI.</div></li>
+      <li><i class="fa-solid fa-quote-right"></i><div>Cantumkan sumber bila menggunakan bantuan AI dalam tugas.</div></li>
+      <li><i class="fa-solid fa-ban"></i><div>Jangan menyalin hasil AI sepenuhnya tanpa pengolahan sendiri.</div></li>
+      <li><i class="fa-solid fa-copyright"></i><div>Hormati hak cipta karya orang lain saat menggunakan AI generatif.</div></li>
+      <li><i class="fa-solid fa-triangle-exclamation"></i><div>Jangan menyebarkan informasi palsu hasil AI.</div></li>
+      <li><i class="fa-solid fa-handshake"></i><div>Gunakan AI sebagai alat bantu belajar, bukan pengganti proses berpikir.</div></li>
+    </ul>
+    <p class="muted" style="margin-top:10px; font-size:.85rem;">Lihat checklist interaktif lengkap pada bagian <b>Aktivitas</b>.</p>`},
+];
+document.getElementById('accWrap').innerHTML = materiData.map((m,i)=>`
+  <div class="acc-item card" data-aos="fade-up" data-aos-delay="${i*40}">
+    <div class="acc-head" onclick="toggleAcc(${i})"><span style="display:flex;align-items:center;gap:14px;"><span class="tag">${m.tag}</span>${m.title}</span><i class="fa-solid fa-chevron-down chev"></i></div>
+    <div class="acc-body"><div class="acc-body-inner">${m.body}</div></div>
+  </div>`).join('');
+function toggleAcc(i){ document.querySelectorAll('.acc-item')[i].classList.toggle('open'); }
+
+/* ---------- STUDI KASUS ---------- */
+const caseData = [
+  {icon:'fa-pen-fancy', title:'Mahasiswa Menggunakan ChatGPT untuk Tugas', desc:'Seorang mahasiswa meminta AI menulis seluruh esai tugas akhirnya, lalu mengumpulkannya tanpa revisi atau sitasi.',
+   q:'Apakah tindakan ini etis?', options:['Etis, karena hasilnya bagus','Tidak etis, karena tidak transparan dan berisiko plagiarisme'], correct:1,
+   ans:'Tindakan ini tidak etis karena menyembunyikan peran AI (melanggar transparency) dan berpotensi plagiarisme akademik. AI sebaiknya digunakan sebagai alat bantu brainstorming, bukan pengganti proses berpikir mahasiswa.'},
+  {icon:'fa-image', title:'Gambar AI Melanggar Hak Cipta', desc:'Seorang pengguna menghasilkan gambar AI yang sangat mirip dengan karya ilustrator tertentu, lalu menjualnya tanpa izin.',
+   q:'Apakah tindakan ini etis?', options:['Etis, karena dibuat oleh AI bukan manusia','Tidak etis, karena melanggar hak cipta karya asli'], correct:1,
+   ans:'Tindakan ini tidak etis. Meniru gaya khas seniman secara spesifik untuk komersialisasi tanpa izin melanggar prinsip fairness dan hak cipta, meski secara teknis dihasilkan oleh AI.'},
+  {icon:'fa-video', title:'Video Deepfake Menyebarkan Berita Palsu', desc:'Sebuah video deepfake tokoh publik yang seolah membuat pernyataan kontroversial tersebar luas di media sosial.',
+   q:'Apa risiko utama yang muncul?', options:['Hanya hiburan semata','Disinformasi publik dan kerusakan reputasi'], correct:1,
+   ans:'Deepfake berisiko menyebarkan disinformasi, merusak reputasi seseorang, dan menurunkan kepercayaan publik terhadap media. Prinsip transparency dan accountability sangat penting untuk mencegah penyalahgunaan ini.'},
+  {icon:'fa-stethoscope', title:'AI Membantu Diagnosa Pasien', desc:'Rumah sakit menggunakan AI untuk membantu dokter mendeteksi kanker dari citra medis lebih cepat dan akurat.',
+   q:'Apakah penggunaan ini etis?', options:['Etis, jika tetap di bawah keputusan akhir dokter','Tidak etis, karena menggantikan dokter sepenuhnya'], correct:0,
+   ans:'Penggunaan ini etis selama AI berfungsi sebagai alat bantu (human control) dan keputusan akhir tetap berada di tangan dokter yang bertanggung jawab secara profesional dan hukum.'},
+];
+document.getElementById('caseGrid').innerHTML = caseData.map((c,i)=>`
+  <div class="card case-card" data-aos="fade-up" data-aos-delay="${i*60}">
+    <div class="icon-tile"><i class="fa-solid ${c.icon}"></i></div>
+    <h3 style="margin:6px 0 8px;">${c.title}</h3>
+    <p class="muted" style="font-size:.88rem;">${c.desc}</p>
+    <div class="case-q">${c.q}</div>
+    <div id="case-opts-${i}">
+      ${c.options.map((o,oi)=>`<button class="opt-btn" onclick="answerCase(${i},${oi})">${o}</button>`).join('')}
+    </div>
+    <div class="case-ans" id="case-ans-${i}"><b>Pembahasan:</b> ${c.ans}</div>
+  </div>`).join('');
+function answerCase(ci, oi){
+  const opts = document.querySelectorAll(`#case-opts-${ci} .opt-btn`);
+  opts.forEach((b,bi)=>{
+    b.classList.add(bi===caseData[ci].correct ? 'correct' : (bi===oi?'wrong':''));
+    b.disabled = true;
+  });
+  document.getElementById(`case-ans-${ci}`).style.display = 'block';
+}
+
+/* ---------- TABS ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  };
+});
+
+/* ---------- FLASHCARDS ---------- */
+const flashData = [
+  ['AI','Kecerdasan buatan: kemampuan mesin meniru proses berpikir manusia seperti belajar dan menalar.'],
+  ['Machine Learning','Cabang AI di mana mesin belajar dari data tanpa diprogram secara eksplisit untuk setiap aturan.'],
+  ['Deep Learning','Subbidang machine learning menggunakan jaringan saraf berlapis untuk mengenali pola kompleks.'],
+  ['Prompt','Instruksi atau pertanyaan yang diberikan pengguna kepada AI generatif untuk menghasilkan output.'],
+  ['Bias','Kecenderungan hasil AI yang tidak adil akibat data latih yang tidak representatif.'],
+  ['Deepfake','Konten audio/video palsu yang dibuat AI menyerupai orang nyata secara meyakinkan.'],
+  ['Etika AI','Seperangkat prinsip yang memastikan AI dikembangkan dan digunakan secara bertanggung jawab.'],
+];
+let flashFlippedCount = 0;
+document.getElementById('flashGrid').innerHTML = flashData.map((f,i)=>`
+  <div class="flash" onclick="flipCard(${i})" id="flash-${i}">
+    <div class="flash-inner">
+      <div class="flash-face flash-front">${f[0]}</div>
+      <div class="flash-face flash-back">${f[1]}</div>
+    </div>
+  </div>`).join('');
+const flippedSet = new Set();
+function flipCard(i){
+  document.getElementById('flash-'+i).classList.toggle('flipped');
+  flippedSet.add(i);
+  if(flippedSet.size === flashData.length) markDone('flash_done');
+}
+
+/* ---------- DRAG & DROP ---------- */
+const ddData = [
+  {t:'Mencantumkan sumber saat memakai bantuan AI', cat:'etis'},
+  {t:'Membuat deepfake untuk menipu orang lain', cat:'tidak'},
+  {t:'Menggunakan AI untuk brainstorming ide tugas', cat:'etis'},
+  {t:'Menyalin total jawaban AI sebagai tugas sendiri', cat:'tidak'},
+  {t:'Memeriksa kembali fakta dari jawaban AI', cat:'etis'},
+  {t:'Menjual karya AI yang meniru gaya seniman tanpa izin', cat:'tidak'},
+];
+document.getElementById('ddPool').innerHTML = ddData.map((d,i)=>`<div class="dd-item" draggable="true" data-cat="${d.cat}" id="dd-${i}" ondragstart="dragStart(event)">${d.t}</div>`).join('');
+function dragStart(e){ e.dataTransfer.setData('text/plain', e.target.id); }
+['ddEtis','ddTidak','ddPool'].forEach(zid=>{
+  const zone = document.getElementById(zid);
+  zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.classList.add('over'); });
+  zone.addEventListener('dragleave', ()=> zone.classList.remove('over'));
+  zone.addEventListener('drop', e=>{
+    e.preventDefault(); zone.classList.remove('over');
+    const id = e.dataTransfer.getData('text/plain');
+    zone.appendChild(document.getElementById(id));
+  });
+});
+function checkDD(){
+  let correct=0, total=ddData.length, placed=0;
+  ['ddEtis','ddTidak'].forEach(zid=>{
+    const zone = document.getElementById(zid);
+    [...zone.children].forEach(item=>{
+      placed++;
+      if(item.dataset.cat === zone.dataset.cat){ item.style.borderColor='#10B981'; correct++; }
+      else{ item.style.borderColor='#EF4444'; }
+    });
+  });
+  if(placed < total){ Swal.fire({icon:'info', title:'Belum lengkap', text:'Seret semua item terlebih dahulu.'}); return; }
+  Swal.fire({icon: correct===total?'success':'warning', title:`${correct}/${total} Benar`, text: correct===total?'Kerja bagus! Anda memahami contoh etis dan tidak etis.':'Coba periksa kembali item yang berwarna merah.'});
+  if(correct===total) markDone('dd_done');
+}
+
+/* ---------- REFLEKSI ---------- */
+const reflectArea = document.getElementById('reflectArea');
+reflectArea.value = localStorage.getItem('ai_reflection_text') || '';
+function saveReflection(){
+  const val = reflectArea.value.trim();
+  if(!val){ Swal.fire({icon:'warning', title:'Belum diisi', text:'Tuliskan refleksi Anda terlebih dahulu.'}); return; }
+  localStorage.setItem('ai_reflection_text', val);
+  markDone('reflect_done');
+  Swal.fire({icon:'success', title:'Refleksi tersimpan!', timer:1600, showConfirmButton:false});
+}
+
+/* ---------- SCENARIO ---------- */
+const scenario = {
+  text:'Anda sedang mengerjakan tugas akhir dan menemukan AI generatif bisa menulis seluruh bab pembahasan dalam hitungan detik dengan kualitas yang meyakinkan. Tenggat waktu sudah sangat dekat.',
+  choices:[
+    {label:'Menyalin seluruh hasil AI dan mengumpulkannya sebagai karya sendiri', ethical:false, feedback:'Tidak etis. Ini melanggar integritas akademik dan prinsip transparency karena tidak mengungkapkan peran AI.'},
+    {label:'Menggunakan AI untuk kerangka ide, lalu menulis ulang dengan analisis & sumber sendiri', ethical:true, feedback:'Etis. Anda menggunakan AI sebagai alat bantu belajar sambil tetap mempertahankan proses berpikir dan tanggung jawab akademik Anda.'},
+    {label:'Meminta AI menulis lalu mengganti beberapa kata agar tidak terdeteksi plagiarisme', ethical:false, feedback:'Tidak etis. Ini adalah bentuk penyamaran plagiarisme, bukan solusi yang jujur.'},
+  ]
+};
+function renderScenario(){
+  document.getElementById('scenarioCard').innerHTML = `
+    <h3 style="margin-top:0;">Skenario: Tenggat Tugas Akhir</h3>
+    <p class="muted">${scenario.text}</p>
+    <p style="font-weight:700;">Apa yang akan Anda lakukan?</p>
+    <div id="scenarioChoices">
+      ${scenario.choices.map((c,i)=>`<button class="opt-btn" onclick="answerScenario(${i})">${c.label}</button>`).join('')}
+    </div>
+    <div id="scenarioFeedback" style="display:none; margin-top:14px; padding:14px 16px; border-radius:14px;"></div>`;
+}
+function answerScenario(i){
+  const c = scenario.choices[i];
+  document.querySelectorAll('#scenarioChoices .opt-btn').forEach((b,bi)=>{
+    b.disabled = true;
+    if(bi===i) b.classList.add(c.ethical?'correct':'wrong');
+  });
+  const fb = document.getElementById('scenarioFeedback');
+  fb.style.display='block';
+  fb.style.background = c.ethical ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)';
+  fb.innerHTML = `<b>${c.ethical? '✅ Tindakan Etis':'❌ Tindakan Tidak Etis'}</b><p style="margin:6px 0 0; font-size:.88rem;">${c.feedback}</p>`;
+  markDone('scenario_done');
+}
+renderScenario();
+
+/* ---------- CHECKLIST ---------- */
+const checklistData = ['Selalu cek fakta','Cantumkan sumber','Jangan menyalin hasil AI sepenuhnya','Hormati hak cipta','Jangan menyebarkan informasi palsu','Gunakan AI sebagai alat bantu belajar'];
+const savedChk = JSON.parse(localStorage.getItem('ai_checklist') || '[]');
+document.getElementById('checklistWrap').innerHTML = checklistData.map((c,i)=>`
+  <label class="chk-row"><input type="checkbox" data-i="${i}" ${savedChk.includes(i)?'checked':''} onchange="updateChecklist()"> <span>${c}</span></label>`).join('');
+function updateChecklist(){
+  const checked = [...document.querySelectorAll('#checklistWrap input:checked')].map(c=>+c.dataset.i);
+  localStorage.setItem('ai_checklist', JSON.stringify(checked));
+  if(checked.length === checklistData.length) markDone('checklist_done');
+}
+
+/* ---------- KUIS (10 soal) ---------- */
+const quizBank = [
+  {q:'Apa kepanjangan AI?', opts:['Artificial Intelligence','Automatic Internet','Advanced Interface','Algorithmic Input'], correct:0, exp:'AI adalah singkatan dari Artificial Intelligence atau kecerdasan buatan.'},
+  {q:'Manakah yang termasuk manfaat AI di bidang kesehatan?', opts:['Membuat deepfake','Diagnosa dini penyakit','Menyebarkan hoaks','Mengganti seluruh dokter'], correct:1, exp:'AI dapat membantu diagnosa dini melalui analisis citra medis.'},
+  {q:'Konten video/audio palsu yang menyerupai orang asli disebut?', opts:['Prompt','Bias','Deepfake','Dataset'], correct:2, exp:'Deepfake adalah konten palsu yang dibuat AI menyerupai seseorang secara meyakinkan.'},
+  {q:'Prinsip AI etis yang menekankan bahwa keputusan akhir tetap berada di tangan manusia disebut?', opts:['Fairness','Human Control','Privacy','Sustainability'], correct:1, exp:'Human Control memastikan manusia memegang kendali akhir atas keputusan penting.'},
+  {q:'Bias algoritma biasanya muncul karena?', opts:['Data latih tidak representatif','Komputer terlalu cepat','Pengguna terlalu banyak','Internet lambat'], correct:0, exp:'Bias algoritma muncul ketika data latih tidak representatif terhadap populasi nyata.'},
+  {q:'Tindakan yang etis dalam menggunakan AI untuk tugas kuliah adalah?', opts:['Menyalin seluruh hasil AI','Menggunakan AI untuk ide awal lalu menulis ulang','Mengaku tidak memakai AI padahal memakai','Menjual hasil AI sebagai karya orisinal'], correct:1, exp:'Menggunakan AI untuk membantu ide lalu menulis ulang dengan pemahaman sendiri adalah penggunaan yang etis.'},
+  {q:'Prinsip "Transparency" dalam AI etis berarti?', opts:['AI harus bisa dijelaskan cara kerjanya','AI harus secepat mungkin','AI tidak boleh dipakai sama sekali','AI harus gratis untuk semua orang'], correct:0, exp:'Transparency berarti sistem AI dapat dijelaskan dan dipahami cara kerjanya.'},
+  {q:'Risiko menyalin hasil AI sepenuhnya tanpa pengolahan disebut?', opts:['Fairness','Plagiarisme','Sustainability','Accountability'], correct:1, exp:'Menyalin hasil AI sepenuhnya tanpa pengolahan termasuk bentuk plagiarisme.'},
+  {q:'Istilah untuk cabang AI yang belajar dari data tanpa diprogram eksplisit adalah?', opts:['Deep Learning','Machine Learning','Cloud Computing','Big Data'], correct:1, exp:'Machine Learning adalah cabang AI yang belajar pola dari data.'},
+  {q:'Manakah sikap yang TEPAT saat menerima jawaban dari AI?', opts:['Langsung percaya 100%','Mengecek ulang fakta yang diberikan','Menyebarkannya tanpa verifikasi','Mengabaikan semua sumber lain'], correct:1, exp:'Selalu cek fakta adalah sikap kritis yang penting saat menggunakan AI.'},
+];
+let quizState = {order:[], idx:0, score:0, answers:[]};
+function shuffle(arr){ return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]); }
+function initQuiz(){
+  quizState = {order: shuffle(quizBank.map((q,i)=>i)), idx:0, score:0, answers:[]};
+  renderQuiz();
+}
+function renderQuiz(){
+  if(quizState.idx >= quizState.order.length){ return showQuizResult(); }
+  const qi = quizState.order[quizState.idx];
+  const q = quizBank[qi];
+  const optOrder = shuffle(q.opts.map((o,i)=>i));
+  const letters = ['A','B','C','D'];
+  document.getElementById('quizCard').innerHTML = `
+    <div style="display:flex; justify-content:space-between; font-size:.8rem; font-weight:700; margin-bottom:8px;"><span>Soal ${quizState.idx+1} dari ${quizState.order.length}</span><span class="grad-text">Skor: ${quizState.score}</span></div>
+    <div class="quiz-progress"><div class="progress-fill" style="width:${(quizState.idx)/quizState.order.length*100}%"></div></div>
+    <h3>${q.q}</h3>
+    <div id="qOpts">
+      ${optOrder.map((oi,pos)=>`<div class="qopt" onclick="answerQuiz(${qi},${oi})" data-oi="${oi}"><span class="letter">${letters[pos]}</span>${q.opts[oi]}</div>`).join('')}
+    </div>
+    <div id="qExp" style="display:none; margin-top:14px; padding:14px 16px; border-radius:14px; background:rgba(37,99,235,0.07); font-size:.85rem;"></div>
+    <div style="text-align:right; margin-top:16px;"><button class="btn btn-primary" id="qNextBtn" style="display:none;" onclick="nextQuiz()">Lanjut <i class="fa-solid fa-arrow-right"></i></button></div>`;
+}
+function answerQuiz(qi, picked){
+  const q = quizBank[qi];
+  document.querySelectorAll('#qOpts .qopt').forEach(el=>{
+    el.onclick = null;
+    const oi = +el.dataset.oi;
+    if(oi === q.correct) el.classList.add('correct');
+    else if(oi === picked) el.classList.add('wrong');
+  });
+  const correct = picked === q.correct;
+  if(correct) quizState.score++;
+  quizState.answers.push({q:q.q, correct, picked:q.opts[picked], answer:q.opts[q.correct]});
+  document.getElementById('qExp').style.display='block';
+  document.getElementById('qExp').innerHTML = `<b>${correct?'✅ Benar!':'❌ Kurang tepat.'}</b> ${q.exp}`;
+  document.getElementById('qNextBtn').style.display='inline-flex';
+}
+function nextQuiz(){ quizState.idx++; renderQuiz(); }
+function showQuizResult(){
+  const pct = Math.round(quizState.score/quizState.order.length*100);
+  localStorage.setItem('ai_quiz_score', pct);
+  markDone('quiz_done');
+  document.getElementById('quizCard').innerHTML = `
+    <div style="text-align:center;">
+      <div class="icon-tile" style="margin:0 auto 16px; width:70px; height:70px; font-size:1.8rem;"><i class="fa-solid fa-trophy"></i></div>
+      <h3>Kuis Selesai!</h3>
+      <p class="grad-text" style="font-size:2.4rem; font-weight:800; margin:4px 0;">${pct}%</p>
+      <p class="muted">Skor benar: ${quizState.score} dari ${quizState.order.length} soal</p>
+      <div style="display:flex; gap:12px; justify-content:center; margin-top:18px;">
+        <button class="btn btn-outline" onclick="initQuiz()"><i class="fa-solid fa-rotate-right"></i> Ulangi Kuis</button>
+        <button class="btn btn-primary" onclick="goTo('evaluasi')"><i class="fa-solid fa-arrow-right"></i> Lanjut Evaluasi</button>
+      </div>
+    </div>`;
+  if(pct>80){ confetti({particleCount:160, spread:80, origin:{y:0.6}}); }
+  Swal.fire({icon: pct>=70?'success':'info', title: pct>=70?'Selamat! 🎉':'Terus belajar ya!', text:`Skor kuis Anda: ${pct}%`, timer:2200, showConfirmButton:false});
+}
+initQuiz();
+
+/* ---------- EVALUASI HOTS (5 soal) ---------- */
+const evalBank = [
+  {q:'Seorang mahasiswa memakai AI untuk membuat seluruh laporan praktikum tanpa menyebut sumber. Manakah evaluasi paling tepat atas tindakan ini?', opts:['Boleh, karena hasilnya akurat','Melanggar prinsip transparency dan integritas akademik','Sah karena AI gratis digunakan','Tidak masalah selama nilai bagus'], correct:1},
+  {q:'Sebuah perusahaan menggunakan AI rekrutmen yang ternyata menolak lebih banyak kandidat perempuan tanpa alasan kompetensi. Ini adalah pelanggaran prinsip?', opts:['Sustainability','Fairness','Privacy','Human Control'], correct:1},
+  {q:'Dokter menggunakan rekomendasi AI namun tetap melakukan verifikasi sebelum memutuskan tindakan medis. Ini mencerminkan penerapan prinsip?', opts:['Human Control','Plagiarisme','Bias','Hoaks'], correct:0},
+  {q:'Sebuah video deepfake pejabat publik viral dan memicu keresahan sosial. Langkah paling etis bagi pengguna media sosial yang menerimanya adalah?', opts:['Langsung membagikan agar viral','Memverifikasi kebenaran sebelum menyebarkan','Mengomentari tanpa mengecek fakta','Mengabaikan dan tidak melaporkan meski jelas palsu'], correct:1},
+  {q:'Mahasiswa menggunakan AI untuk membantu menyusun kerangka skripsi, lalu menulis isi dan analisis sendiri serta mencantumkan keterangan penggunaan AI. Evaluasi atas tindakan ini adalah?', opts:['Tidak etis karena memakai AI sama sekali','Etis karena transparan dan tetap mempertahankan proses berpikir mandiri','Tidak relevan dengan etika AI','Hanya etis jika dosen tidak tahu'], correct:1},
+];
+let evalState = {idx:0, score:0};
+function initEval(){ evalState={idx:0, score:0}; renderEval(); }
+function renderEval(){
+  if(evalState.idx >= evalBank.length) return showEvalResult();
+  const q = evalBank[evalState.idx];
+  const letters=['A','B','C','D'];
+  document.getElementById('evalCard').innerHTML = `
+    <div style="font-size:.8rem; font-weight:700; margin-bottom:10px;">Soal HOTS ${evalState.idx+1} dari ${evalBank.length}</div>
+    <h3>${q.q}</h3>
+    <div id="eOpts">${q.opts.map((o,i)=>`<div class="qopt" onclick="answerEval(${i})" data-oi="${i}"><span class="letter">${letters[i]}</span>${o}</div>`).join('')}</div>
+    <div style="text-align:right; margin-top:16px;"><button class="btn btn-primary" id="eNextBtn" style="display:none;" onclick="evalState.idx++; renderEval();">Lanjut <i class="fa-solid fa-arrow-right"></i></button></div>`;
+}
+function answerEval(picked){
+  const q = evalBank[evalState.idx];
+  document.querySelectorAll('#eOpts .qopt').forEach(el=>{
+    el.onclick=null; const oi=+el.dataset.oi;
+    if(oi===q.correct) el.classList.add('correct'); else if(oi===picked) el.classList.add('wrong');
+  });
+  if(picked===q.correct) evalState.score++;
+  document.getElementById('eNextBtn').style.display='inline-flex';
+}
+function showEvalResult(){
+  const pct = Math.round(evalState.score/evalBank.length*100);
+  localStorage.setItem('ai_eval_score', pct);
+  markDone('eval_done');
+  let kategori = pct>=90?'Sangat Baik':pct>=80?'Baik':pct>=70?'Cukup':'Perlu Belajar Lagi';
+  document.getElementById('evalCard').innerHTML = `
+    <div style="text-align:center;">
+      <canvas id="evalChart" style="max-width:220px; margin:0 auto;"></canvas>
+      <p class="grad-text" style="font-size:2.4rem; font-weight:800; margin:10px 0 0;">${pct}%</p>
+      <p style="font-weight:700;">Kategori: ${kategori}</p>
+      <p class="muted" style="font-size:.85rem;">Jawaban benar: ${evalState.score} dari ${evalBank.length} soal HOTS</p>
+      <div style="display:flex; gap:12px; justify-content:center; margin-top:18px; flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="initEval()"><i class="fa-solid fa-rotate-right"></i> Ulangi Evaluasi</button>
+        ${pct>=80? '<button class="btn btn-primary" onclick="generateCertificate('+pct+')"><i class="fa-solid fa-certificate"></i> Unduh Sertifikat</button>' : ''}
+      </div>
+    </div>`;
+  new Chart(document.getElementById('evalChart'), {type:'doughnut', data:{labels:['Benar','Salah'], datasets:[{data:[evalState.score, evalBank.length-evalState.score], backgroundColor:['#2563EB','#E5E7EB']}]}, options:{plugins:{legend:{display:false}}}});
+  if(pct>=80){ confetti({particleCount:200, spread:100, origin:{y:0.6}}); Swal.fire({icon:'success', title:'Sertifikat Tersedia! 🏆', text:`Nilai Anda ${pct} (${kategori})`, timer:2500, showConfirmButton:false}); }
+  else { Swal.fire({icon:'info', title:'Evaluasi Selesai', text:`Nilai Anda ${pct} (${kategori}). Minimal 80 untuk sertifikat.`}); }
+}
+initEval();
+
+function generateCertificate(score){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({orientation:'landscape', unit:'pt', format:'a4'});
+  const w = doc.internal.pageSize.getWidth(), h = doc.internal.pageSize.getHeight();
+  doc.setFillColor('#F3F5FB'); doc.rect(0,0,w,h,'F');
+  doc.setDrawColor('#7C3AED'); doc.setLineWidth(6); doc.rect(24,24,w-48,h-48);
+  doc.setDrawColor('#2563EB'); doc.setLineWidth(1.5); doc.rect(36,36,w-72,h-72);
+  doc.setTextColor('#2563EB'); doc.setFont('helvetica','bold'); doc.setFontSize(30);
+  doc.text('SERTIFIKAT PENYELESAIAN', w/2, 130, {align:'center'});
+  doc.setTextColor('#1E2333'); doc.setFontSize(14); doc.setFont('helvetica','normal');
+  doc.text('Modul "Pemanfaatan Artificial Intelligence (AI) Secara Etis"', w/2, 165, {align:'center'});
+  doc.text('Mata Kuliah Literasi Dasar — Universitas Muhammadiyah Surakarta', w/2, 188, {align:'center'});
+  doc.setFontSize(12); doc.text('Diberikan kepada peserta yang telah menyelesaikan evaluasi akhir dengan nilai:', w/2, 235, {align:'center'});
+  doc.setFontSize(48); doc.setTextColor('#7C3AED'); doc.setFont('helvetica','bold');
+  doc.text(String(score), w/2, 300, {align:'center'});
+  doc.setFontSize(12); doc.setTextColor('#6B7280'); doc.setFont('helvetica','normal');
+  doc.text('Tanggal: ' + new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}), w/2, h-90, {align:'center'});
+  doc.save('Sertifikat-AI-Beretika.pdf');
+}
+
+/* ---------- SEARCH ---------- */
+document.getElementById('searchInput').addEventListener('input', function(){
+  const term = this.value.toLowerCase().trim();
+  document.querySelectorAll('.acc-item').forEach(item=>{
+    const txt = item.innerText.toLowerCase();
+    if(!term){ item.style.display='block'; return; }
+    const match = txt.includes(term);
+    item.style.display = match ? 'block' : 'none';
+    if(match && term.length>1) item.classList.add('open');
+  });
+});
+
+/* ---------- REFERENSI ---------- */
+const refs = [
+  ['UNESCO Recommendation on the Ethics of Artificial Intelligence','fa-earth-asia'],
+  ['OECD AI Principles','fa-landmark'],
+  ['Google Responsible AI','fa-brands fa-google'],
+  ['Microsoft Responsible AI','fa-brands fa-microsoft'],
+  ['OpenAI Safety','fa-shield-halved'],
+  ['IEEE Ethically Aligned Design','fa-microchip'],
+];
+document.getElementById('refList').innerHTML = refs.map(([t,i])=>`
+  <div class="ref-item card"><i class="fa-solid ${i.includes('fa-brands')?'':''} ${i}" style="color:var(--blue); font-size:1.2rem; width:24px;"></i><span style="font-weight:600;">${t}</span></div>`).join('');
+</script>
+</body>
+</html>
